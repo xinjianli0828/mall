@@ -1,29 +1,15 @@
 package middleware
 
 import (
+	"fmt"
+	"github.com/gin-gonic/gin"
+	"mall/models/ctype"
 	"mall/service/redis_ser"
 	"mall/utils/jwts"
 	"mall/utils/res"
-	"github.com/gin-gonic/gin"
 )
 
 func AuthMiddleware(c *gin.Context) {
-	token := c.GetHeader("token")
-	_, err := jwts.CheckToken(token)
-	if err != nil {
-		res.FailWithMsg("认证失败", c)
-		c.Abort()
-		return
-	}
-	if redis_ser.HasLogout(token) {
-		res.FailWithMsg("当前登录已注销", c)
-		c.Abort()
-		return
-	}
-	c.Next()
-}
-
-func AdminMiddleware(c *gin.Context) {
 	token := c.GetHeader("token")
 	claims, err := jwts.CheckToken(token)
 	if err != nil {
@@ -36,7 +22,25 @@ func AdminMiddleware(c *gin.Context) {
 		c.Abort()
 		return
 	}
-	if claims.RoleID != 1 {
+	c.Set("claims", claims)
+	c.Next()
+}
+
+func AdminMiddleware(c *gin.Context) {
+	token := c.GetHeader("token")
+	claims, err := jwts.CheckToken(token)
+	if err != nil {
+		res.FailWithMsg("认证失败", c)
+		fmt.Printf("认证失败: %v\n", err)
+		c.Abort()
+		return
+	}
+	if redis_ser.HasLogout(token) {
+		res.FailWithMsg("当前登录已注销", c)
+		c.Abort()
+		return
+	}
+	if claims.RoleID != ctype.AdminRole {
 		res.FailWithMsg("角色认证失败", c)
 		c.Abort()
 		return

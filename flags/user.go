@@ -1,12 +1,13 @@
 package flags
 
 import (
-	"mall/global"
-	"mall/models"
-	"mall/utils/pwd"
 	"fmt"
 	"github.com/sirupsen/logrus"
 	"golang.org/x/crypto/ssh/terminal"
+	"mall/global"
+	"mall/models"
+	"mall/models/ctype"
+	"mall/utils/pwd"
 	"os"
 )
 
@@ -21,7 +22,7 @@ func (User) Create() {
 		fmt.Println("输入错误", err)
 		return
 	}
-	if user.RoleID != 1 && user.RoleID != 2 {
+	if user.RoleID != ctype.AdminRole && user.RoleID != ctype.UserRole {
 		fmt.Println("用户角色输入错误", err)
 		return
 	}

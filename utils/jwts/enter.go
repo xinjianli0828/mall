@@ -2,15 +2,16 @@ package jwts
 
 import (
 	"errors"
-	"mall/global"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/sirupsen/logrus"
+	"mall/global"
+	"mall/models/ctype"
 	"time"
 )
 
 type Claims struct {
-	UserID uint `json:"userID"`
-	RoleID int8 `json:"roleID"`
+	UserID uint       `json:"userID"`
+	RoleID ctype.Role `json:"roleID"`
 }
 
 type MyClaims struct {
@@ -45,6 +46,7 @@ func CheckToken(token string) (*MyClaims, error) {
 	tokenObj, err := jwt.ParseWithClaims(token, &MyClaims{}, func(token *jwt.Token) (interface{}, error) {
 		return []byte(global.Config.Jwt.Key), nil
 	})
+	//解析失败
 	if err != nil {
 		return nil, err
 	}
