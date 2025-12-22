@@ -37,4 +37,19 @@ func UserRouter(g *gin.RouterGroup) {
 		middleware.BindJsonMiddleware[user_api.UpdatePwdRequest],
 		middleware.AuthMiddleware,
 		app.UpdatePwdView)
+
+	g.PUT("users/update_info",
+		middleware.BindJsonMiddleware[user_api.UpdateInfoRequest],
+		middleware.AuthMiddleware,
+		app.UpdateInfoView)
+
+	g.PUT("users/update_admin_info",
+		middleware.BindJsonMiddleware[user_api.AdminUpdateInfoRequest],
+		middleware.AdminMiddleware,
+		app.AdminUpdateInfoView)
+
+	g.DELETE("users",
+		middleware.AdminMiddleware,
+		middleware.BindJsonMiddleware[models.IDListRequest],
+		app.UserRemoveView)
 }
