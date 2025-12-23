@@ -1,10 +1,10 @@
 package common
 
 import (
-	"mall/global"
-	"mall/models"
 	"fmt"
 	"gorm.io/gorm"
+	"mall/global"
+	"mall/models"
 )
 
 type QueryOption struct {
@@ -29,6 +29,11 @@ func QueryList[T any](model T, option QueryOption) (list []T, count int64, err e
 			}
 			query.Where(likeQuery)
 		}
+	}
+
+	// 高级查询
+	if option.Where != nil {
+		query = query.Where(option.Where)
 	}
 
 	// 预加载

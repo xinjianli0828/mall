@@ -21,6 +21,8 @@ type OrderGoodsModel struct {
 	OrderModel OrderModel `gorm:"foreignKey:OrderID" json:"-"`
 	GoodsID    uint       `json:"goodsID"` // 商品ID
 	GoodsModel GoodsModel `gorm:"foreignKey:OrderID" json:"-"`
+	UserID     uint       `json:"userID"` // 用户ID
+	UserModel  UserModel  `gorm:"foreignKey:UserID" json:"-"`
 	Price      uint       `json:"price"` // 商品价格
 	Num        uint       `json:"num"`   // 商品数量
 }
