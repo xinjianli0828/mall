@@ -3,6 +3,8 @@ package middleware
 import (
 	"fmt"
 	"github.com/gin-gonic/gin"
+	"mall/global"
+	"mall/models"
 	"mall/models/ctype"
 	"mall/service/redis_ser"
 	"mall/utils/jwts"
@@ -56,5 +58,11 @@ func GetAuth(c *gin.Context) (cl *jwts.MyClaims) {
 		return
 	}
 	cl, ok = _claims.(*jwts.MyClaims)
+	return
+}
+
+func GetUser(c *gin.Context) (user models.UserModel, err error) {
+	claims := GetAuth(c)
+	err = global.DB.Take(&user, claims.UserID).Error
 	return
 }

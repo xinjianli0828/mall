@@ -3,8 +3,9 @@ package ctype
 type CouponType int8
 
 const (
-	CouponGeneralType   CouponType = 1 // 通用券
-	CouponConditionType CouponType = 2 // 满减券
-	CouponCategoryType  CouponType = 3 // 门类券
-	CouponGoodsType     CouponType = 4 // 商品券
+	CouponFestivalType CouponType = 1 // 节日券
+	CouponNewUserType  CouponType = 2 // 新用户券
+	CouponNewGoodsType CouponType = 3 // 新商品券
+	CouponGoodsType    CouponType = 4 // 商品券
+	CouponGeneralType  CouponType = 5 // 一般券
 )

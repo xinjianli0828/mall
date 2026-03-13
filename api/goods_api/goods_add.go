@@ -1,28 +1,15 @@
 package goods_api
 
 import (
+	"fmt"
 	"github.com/gin-gonic/gin"
+	"github.com/sirupsen/logrus"
 	"mall/global"
 	"mall/middleware"
 	"mall/models"
 	"mall/models/ctype"
 	"mall/utils/res"
-	"time"
 )
-
-type SecKillRequest struct {
-	Price     int              `json:"price"`
-	StartTime *ctype.LocalTime `json:"startTime"`
-	EndTime   *ctype.LocalTime `json:"endTime"`
-}
-
-type CouponRequest struct {
-	CouponPrice int              `json:"couponPrice"` // 能够优惠的金额
-	Threshold   int              `json:"threshold"`   // 使用门槛
-	StartTime   *ctype.LocalTime `json:"startTime"`   // 开始时间
-	EndTime     *ctype.LocalTime `json:"endTime"`     // 结束时间
-	Num         int              `json:"num"`         // 优惠券张数
-}
 
 type GoodsAddRequest struct {
 	Title           string               `json:"title" binding:"required,max=64"`
@@ -33,10 +20,6 @@ type GoodsAddRequest struct {
 	Category        string               `json:"category"`                       // 商品分类
 	Abstract        string               `json:"abstract"`                       // 商品简介
 	GoodsConfigList []models.GoodsConfig `json:"goodsConfigList"`                // 商品高级配置
-	SecKill         bool                 `json:"secKill"`                        // 是否参与秒杀
-	SecKillInfo     *SecKillRequest      `json:"secKillInfo"`                    // 秒杀信息
-	Coupon          bool                 `json:"coupon"`                         // 是否开启商品优惠券
-	CouponInfo      *CouponRequest       `json:"couponInfo"`                     // 优惠券信息
 }
 
 func (GoodsApi) GoodsAddView(c *gin.Context) {
@@ -55,56 +38,6 @@ func (GoodsApi) GoodsAddView(c *gin.Context) {
 		res.FailWithMsg("商品名称重复", c)
 		return
 	}
-	//是否参加秒杀
-	if cr.SecKill {
-		if cr.SecKillInfo == nil {
-			res.FailWithMsg("秒杀信息不能为空", c)
-			return
-		}
-		if cr.SecKillInfo.Price <= 0 {
-			res.FailWithMsg("秒杀价格不能小于等于0", c)
-			return
-		}
-		if cr.SecKillInfo.Price >= cr.Price {
-			res.FailWithMsg("秒杀价格不能大于等于商品价格", c)
-			return
-		}
-		if cr.SecKillInfo.StartTime == nil || cr.SecKillInfo.EndTime == nil {
-			res.FailWithMsg("秒杀时间不能为空", c)
-			return
-		}
-
-		sub := time.Time(*cr.SecKillInfo.EndTime).Sub(time.Time(*cr.SecKillInfo.StartTime))
-		if sub.Seconds() <= 0 {
-			res.FailWithMsg("秒杀结束时间不能小于开始时间", c)
-			return
-		}
-
-		now := time.Now()
-		sub = time.Time(*cr.SecKillInfo.EndTime).Sub(now)
-		if sub.Seconds() <= 0 {
-			res.FailWithMsg("秒杀结束时间不能小于当前时间", c)
-			return
-		}
-
-	}
-
-	//是否参加优惠券
-	if cr.Coupon {
-		if cr.CouponInfo == nil {
-			res.FailWithMsg("优惠券信息不能为空", c)
-			return
-		}
-		if cr.CouponInfo.CouponPrice <= 0 {
-			res.FailWithMsg("优惠券价格不能小于等于0", c)
-			return
-		}
-		if cr.CouponInfo.Num <= 0 {
-			res.FailWithMsg("优惠券张数不能小于等于0", c)
-			return
-		}
-
-	}
 
 	model = models.GoodsModel{
 		Title:           cr.Title,
@@ -115,8 +48,7 @@ func (GoodsApi) GoodsAddView(c *gin.Context) {
 		Category:        cr.Category,
 		Abstract:        cr.Abstract,
 		GoodsConfigList: cr.GoodsConfigList,
-		SecKill:         cr.SecKill,
-		Coupon:          cr.Coupon,
+		Status:          ctype.GoodsStatusTop,
 	}
 	//添加商品
 	err = global.DB.Create(&model).Error
@@ -125,37 +57,23 @@ func (GoodsApi) GoodsAddView(c *gin.Context) {
 		return
 	}
 
-	//判断是否需要将商品添加到秒杀里面
-	if cr.SecKill {
-		global.DB.Create(&models.SecKillModel{
-			GoodsID:   model.ID,
-			KillPrice: cr.SecKillInfo.Price,
-			StartTime: time.Time(*cr.SecKillInfo.StartTime),
-			EndTime:   time.Time(*cr.SecKillInfo.EndTime),
-		})
+	// 判断是否有新商品优惠券
+	var couponList []models.CouponModel
+	global.DB.Find(&couponList, "`type` = ?", ctype.CouponNewGoodsType)
+	if len(couponList) > 0 {
+		// 创建对应的商品优惠券
+		var addGoodsCouponList []models.CouponModel
+		for _, couponModel := range couponList {
+			couponModel.Model = models.Model{}
+			couponModel.Type = ctype.CouponGoodsType
+			couponModel.GoodsID = &model.ID
+			couponModel.Title = fmt.Sprintf("%s商品优惠券", model.Title)
+			addGoodsCouponList = append(addGoodsCouponList, couponModel)
+		}
+		global.DB.Create(&addGoodsCouponList)
+		logrus.Infof("添加商品优惠券 %d", len(addGoodsCouponList))
 	}
 
-	//判断是否需要将商品添加到优惠券里面
-	if cr.Coupon {
-		co := models.CouponModel{
-			Title:       "商品优惠券",
-			Type:        ctype.CouponGoodsType,
-			CouponPrice: cr.CouponInfo.CouponPrice,
-			Threshold:   cr.CouponInfo.Threshold,
-			Num:         cr.CouponInfo.Num,
-			GoodsID:     &model.ID,
-		}
-		if cr.CouponInfo.StartTime != nil {
-			startTime := time.Time(*cr.CouponInfo.StartTime)
-			co.StartTime = &startTime
-		}
-		if cr.CouponInfo.EndTime != nil {
-			endTime := time.Time(*cr.CouponInfo.EndTime)
-			co.EndTime = &endTime
-		}
-		global.DB.Create(&co)
-
-	}
 	res.Ok(model.ID, "商品添加成功", c)
 	return
 }

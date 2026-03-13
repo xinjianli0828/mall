@@ -59,7 +59,10 @@ func QueryList[T any](model T, option QueryOption) (list []T, count int64, err e
 	if option.Debug {
 		db = db.Debug()
 	}
-
+	// 预加载
+	for _, preload := range option.Preloads {
+		db = db.Preload(preload)
+	}
 	db.Where(query).Limit(option.Limit).Offset(offset).Order(option.Order).Find(&list)
 	db.Model(model).Where(query).Count(&count)
 	return

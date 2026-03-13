@@ -17,6 +17,9 @@ func Run() {
 	ImageRouter(g)
 	CaptchaRouter(g)
 	GoodsRouter(g)
+	CouponRouter(g)
+	UserCenterRouter(g)
+	CarRouter(g)
 
 	addr := global.Config.System.Addr()
 	if global.Config.System.Mode == "release" {

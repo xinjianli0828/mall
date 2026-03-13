@@ -7,6 +7,6 @@ type CarModel struct {
 	UserModel  UserModel  `gorm:"foreignKey:UserID" json:"-"`
 	GoodsID    uint       `json:"goodsID"` //商品ID
 	GoodsModel GoodsModel `gorm:"foreignKey:GoodsID" json:"-"`
-	Price      uint       `json:"price"` //价格
+	Price      int        `json:"price"` //价格
 	Num        int        `json:"num"`   //数量
 }
