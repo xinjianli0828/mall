@@ -17,12 +17,13 @@ type OrderUserListRequest struct {
 }
 
 type OrderUserGoodsInfo struct {
-	GoodsID    uint   `json:"goodsID"`
-	GoodsCover string `json:"goodsCover"`
-	GoodsTitle string `json:"goodsTitle"`
-	GoodsPrice int    `json:"goodsPrice"`
-	Num        int    `json:"num"`
-	Note       string `json:"note"`
+	GoodsID      uint   `json:"goodsID"`
+	GoodsCover   string `json:"goodsCover"`
+	GoodsTitle   string `json:"goodsTitle"`
+	GoodsPrice   int    `json:"goodsPrice"`
+	Num          int    `json:"num"`
+	Note         string `json:"note"`
+	OrderGoodsID uint   `json:"orderGoodsID"`
 }
 type OrderUserListResponse struct {
 	ID             uint                 `json:"id"`
@@ -65,12 +66,13 @@ func (OrderApi) OrderUserListView(c *gin.Context) {
 		var goodsList = make([]OrderUserGoodsInfo, 0)
 		for _, goodsModel := range model.OrderGoodsList {
 			goodsList = append(goodsList, OrderUserGoodsInfo{
-				GoodsID:    goodsModel.GoodsID,
-				GoodsCover: goodsModel.GoodsModel.GetCover(),
-				GoodsTitle: goodsModel.GoodsModel.Title,
-				GoodsPrice: goodsModel.GoodsModel.Price,
-				Num:        goodsModel.Num,
-				Note:       goodsModel.Note,
+				GoodsID:      goodsModel.GoodsID,
+				GoodsCover:   goodsModel.GoodsModel.GetCover(),
+				GoodsTitle:   goodsModel.GoodsModel.Title,
+				GoodsPrice:   goodsModel.GoodsModel.Price,
+				Num:          goodsModel.Num,
+				Note:         goodsModel.Note,
+				OrderGoodsID: goodsModel.ID,
 			})
 		}
 		list = append(list, OrderUserListResponse{

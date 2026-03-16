@@ -3,6 +3,7 @@ package api
 import (
 	"mall/api/captcha_api"
 	"mall/api/car_api"
+	"mall/api/comment_api"
 	"mall/api/coupon_api"
 	"mall/api/goods_api"
 	"mall/api/image_api"
@@ -20,6 +21,7 @@ type Api struct {
 	UserCenterApi user_center_api.UserCenterApi
 	CarApi        car_api.CarApi
 	OrderApi      order_api.OrderApi
+	CommentApi    comment_api.CommentApi
 }
 
 var App = new(Api)
