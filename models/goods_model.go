@@ -23,6 +23,19 @@ type GoodsModel struct {
 	SalesNum        int                   `json:"salesNum"`                                             //销量
 }
 
+// GetCover 是 GoodsModel 的一个方法，用于获取商品的封面图片
+// 方法接收者 g 是 GoodsModel 类型的实例
+// 返回值为字符串类型，表示封面图片的URL
+func (g GoodsModel) GetCover() string {
+	// 检查商品图片列表是否为空
+	if len(g.Images) > 0 {
+		// 如果不为空，返回第一张图片作为封面
+		return g.Images[0]
+	}
+	// 如果图片列表为空，返回空字符串
+	return ""
+}
+
 // GoodsConfig 高级配置
 type GoodsConfig struct {
 	Title   string           `json:"title"` // 描述

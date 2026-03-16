@@ -15,6 +15,7 @@ type UserModel struct {
 	Avatar   string     `gorm:"size:128" json:"avatar"`
 	Email    string     `gorm:"size:64" json:"email"`
 	RoleID   ctype.Role `json:"roleID"` // 1 管理员 2 普通用户
+
 }
 
 func (u UserModel) BeforeDelete(tx *gorm.DB) error {

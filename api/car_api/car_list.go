@@ -64,6 +64,7 @@ func (CarApi) CarListView(c *gin.Context) {
 		UserID: claims.UserID,
 	}, common.QueryOption{
 		PageInfo: page,
+		Where:    global.DB.Where("status = 0"),
 		Likes:    []string{"goods_title"},
 		Preloads: []string{"GoodsModel"},
 	})

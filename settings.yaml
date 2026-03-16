@@ -23,3 +23,6 @@ upload:
 site:
   login:
     captcha: false #是否开启验证码  false  true
+pay:
+  webPayUrl: http://127.0.0.1/order/pay
+  callbackUrl:
