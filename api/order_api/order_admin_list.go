@@ -16,9 +16,11 @@ type OrderAdminListRequest struct {
 }
 
 type OrderAdminGoodsInfo struct {
-	GoodsID    uint   `json:"goodsID"`
-	GoodsCover string `json:"goodsCover"`
-	GoodsTitle string `json:"goodsTitle"`
+	GoodsID      uint   `json:"goodsID"`
+	GoodsCover   string `json:"goodsCover"`
+	GoodsTitle   string `json:"goodsTitle"`
+	Status       int8   `json:"status"`
+	OrderGoodsID uint   `json:"orderGoodsID"`
 }
 type OrderAdminListResponse struct {
 	models.OrderModel
@@ -38,9 +40,11 @@ func (OrderApi) OrderAdminListView(c *gin.Context) {
 		var goodsList = make([]OrderAdminGoodsInfo, 0)
 		for _, goodsModel := range model.OrderGoodsList {
 			goodsList = append(goodsList, OrderAdminGoodsInfo{
-				GoodsID:    goodsModel.GoodsID,
-				GoodsCover: goodsModel.GoodsModel.GetCover(),
-				GoodsTitle: goodsModel.GoodsModel.Title,
+				GoodsID:      goodsModel.GoodsID,
+				GoodsCover:   goodsModel.GoodsModel.GetCover(),
+				GoodsTitle:   goodsModel.GoodsModel.Title,
+				OrderGoodsID: goodsModel.ID,
+				Status:       goodsModel.Status,
 			})
 		}
 		list = append(list, OrderAdminListResponse{

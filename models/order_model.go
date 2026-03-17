@@ -24,7 +24,7 @@ type OrderModel struct {
 	PayTime        *time.Time         `json:"payTime"`                     // 支付时间
 	PayUrl         string             `json:"payUrl"`                      // 支付链接
 	CarIDList      []uint             `gorm:"type:longtext;serializer;json"json:"CarIDList"`
-	WaybillNumber  string             `gorm:"size:32" json:"waybillNumber"` // 物流单号
+	//WaybillNumber  string             `gorm:"size:32" json:"waybillNumber"` // 物流单号
 
 }
 
@@ -52,15 +52,17 @@ func (o *OrderModel) BeforeDelete(tx *gorm.DB) error {
 // OrderGoodsModel 订单商品
 type OrderGoodsModel struct {
 	Model
-	OrderID    uint       `json:"orderID"` // 订单ID
-	OrderModel OrderModel `gorm:"foreignKey:OrderID" json:"-"`
-	GoodsID    uint       `json:"goodsID"` // 商品ID
-	GoodsModel GoodsModel `gorm:"foreignKey:OrderID" json:"-"`
-	UserID     uint       `json:"userID"` // 用户ID
-	UserModel  UserModel  `gorm:"foreignKey:UserID" json:"-"`
-	Price      int        `json:"price"` // 商品价格
-	Num        int        `json:"num"`   // 商品数量
-	Note       string     `json:"note"`  // 备注
+	OrderID       uint       `json:"orderID"` // 订单ID
+	OrderModel    OrderModel `gorm:"foreignKey:OrderID" json:"-"`
+	GoodsID       uint       `json:"goodsID"` // 商品ID
+	GoodsModel    GoodsModel `gorm:"foreignKey:OrderID" json:"-"`
+	UserID        uint       `json:"userID"` // 用户ID
+	UserModel     UserModel  `gorm:"foreignKey:UserID" json:"-"`
+	Price         int        `json:"price"`                        // 商品价格
+	Num           int        `json:"num"`                          // 商品数量
+	Note          string     `json:"note"`                         // 备注
+	WaybillNumber string     `gorm:"size:32" json:"waybillNumber"` // 运单号
+	Status        int8       `json:"status"`                       // 状态 0 1 已发货
 }
 
 type OrderCouponModel struct {

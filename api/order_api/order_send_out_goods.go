@@ -10,7 +10,7 @@ import (
 )
 
 type OrderSendOutGoodsRequest struct {
-	OrderID       uint   `json:"orderID" binding:"required"`
+	OrderGoodsID  uint   `json:"orderGoodsID" binding:"required"`
 	WaybillNumber string `json:"waybillNumber"`
 	Message       string `json:"message"`
 }
@@ -18,32 +18,41 @@ type OrderSendOutGoodsRequest struct {
 func (OrderApi) OrderSendOutGoodsView(c *gin.Context) {
 	cr := middleware.GetBind[OrderSendOutGoodsRequest](c)
 
-	var model models.OrderModel
-	err := global.DB.Take(&model, cr.OrderID).Error
+	var model models.OrderGoodsModel
+	err := global.DB.Preload("OrderModel").Take(&model, cr.OrderGoodsID).Error
 	if err != nil {
-		res.FailWithMsg("订单不存在", c)
+		res.FailWithMsg("订单商品不存在", c)
 		return
 	}
 
-	if model.Status != 2 {
+	if model.OrderModel.Status != 2 {
 		res.FailWithMsg("订单必须是待发货状态", c)
 		return
 	}
 
 	err = global.DB.Transaction(func(tx *gorm.DB) error {
-		err = global.DB.Model(&model).Updates(map[string]any{
-			"status":         3,
+		//订单商品
+		err = tx.Model(&model).Updates(map[string]any{
+			"status":         1,
 			"waybill_number": cr.WaybillNumber,
 		}).Error
 		if err != nil {
 			return err
 		}
+		//查订单是不是都发完货了
+		var orderGoods []models.OrderGoodsModel
+		tx.Find(&orderGoods, "order_id = ? and status =0", model.OrderID)
+		if len(orderGoods) == 0 {
+			tx.Model(&model.OrderModel).Update("status", 3)
+		}
 
 		if cr.Message != "" {
 			err = global.DB.Create(&models.MessageModel{
-				UserID:  model.UserID,
-				OrderID: cr.OrderID,
-				MsgList: []string{cr.Message},
+				UserID:       model.UserID,
+				OrderID:      cr.OrderGoodsID,
+				GoodsID:      model.GoodsID,
+				OrderGoodsID: model.ID,
+				MsgList:      []string{cr.Message},
 			}).Error
 			if err != nil {
 				return err
