@@ -1,9 +1,9 @@
 package routers
 
 import (
+	"github.com/gin-gonic/gin"
 	"mall/api"
 	"mall/middleware"
-	"github.com/gin-gonic/gin"
 )
 
 func ImageRouter(g *gin.RouterGroup) {

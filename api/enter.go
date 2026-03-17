@@ -7,6 +7,7 @@ import (
 	"mall/api/coupon_api"
 	"mall/api/goods_api"
 	"mall/api/image_api"
+	"mall/api/msg_api"
 	"mall/api/order_api"
 	"mall/api/user_api"
 	"mall/api/user_center_api"
@@ -22,6 +23,7 @@ type Api struct {
 	CarApi        car_api.CarApi
 	OrderApi      order_api.OrderApi
 	CommentApi    comment_api.CommentApi
+	MsgApi        msg_api.MsgApi
 }
 
 var App = new(Api)

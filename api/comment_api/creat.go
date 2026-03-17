@@ -10,13 +10,13 @@ import (
 )
 
 type CommentOrderGoodsRequest struct {
-	OrderGoodsID uint     `json:"orderGoodsID"`
+	OrderGoodsID uint     `json:"orderGoodsID" binding:"required"`
 	Content      string   `json:"content"`
-	Level        int8     `json:"level"` // 满意度 1-5
+	Level        int8     `json:"level" binding:"required,min = 1,max = 5" ` // 满意度 1-5
 	Images       []string `json:"images"`
 }
 type CommentCreateRequest struct {
-	List []CommentOrderGoodsRequest `json:"list" binding:"required"`
+	List []CommentOrderGoodsRequest `json:"list" binding:"required,dive"`
 }
 
 func (CommentApi) CommentCreateView(c *gin.Context) {
@@ -36,11 +36,13 @@ func (CommentApi) CommentCreateView(c *gin.Context) {
 	}
 	// 是不是归属于一个订单
 	firstOrder := orderGoodsList[0].OrderModel
+	var orderGoodsMap = map[uint]models.OrderGoodsModel{}
 	for _, model := range orderGoodsList {
 		if model.OrderID != firstOrder.ID {
 			res.FailWithMsg("订单商品不属于同一个订单", c)
 			return
 		}
+		orderGoodsMap[model.ID] = model
 	}
 
 	if firstOrder.Status != 4 {
@@ -64,6 +66,7 @@ func (CommentApi) CommentCreateView(c *gin.Context) {
 			Level:        request.Level,
 			Images:       request.Images,
 			OrderID:      firstOrder.ID,
+			GoodsID:      orderGoodsMap[request.OrderGoodsID].GoodsID,
 		})
 	}
 

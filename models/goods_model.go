@@ -61,5 +61,9 @@ func (g GoodsModel) BeforeDelete(tx *gorm.DB) error {
 	var carList []CarModel
 	tx.Find(&carList, "goods_id = ?", g.ID).Delete(&carList)
 	logrus.Infof("关联购物车商品 %d 个", len(carList))
+	//评论
+	var commentList []GoodsModel
+	tx.Find(&commentList, "goods_id =?", g.ID).Delete(&commentList)
+	logrus.Infof("关联评论 %d 个", len(commentList))
 	return nil
 }

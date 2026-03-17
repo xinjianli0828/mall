@@ -21,4 +21,10 @@ func CommentRouter(g *gin.RouterGroup) {
 		middleware.BindJsonMiddleware[comment_api.CommentAdminListRequest],
 		middleware.AdminMiddleware,
 		app.CommentAdminListView)
+	g.GET("comment/level",
+		middleware.BindJsonMiddleware[comment_api.CommentLevelListRequest],
+		app.CommentLevelListView)
+	g.GET("comment/goods",
+		middleware.BindJsonMiddleware[comment_api.GoodsCommentListRequest],
+		app.GoodsCommentListView)
 }
