@@ -1,0 +1,29 @@
+services:
+  redis:
+    image: redis/redis-stack:latest  # 包含 RedisSearch 模块
+    container_name: gorse-redis
+    ports:
+      - "6382:6379"  # 映射到宿主机 6382，避免和你现有的冲突
+    volumes:
+      - redis_data:/data
+
+  gorse:
+    image: zhenghaoz/gorse-in-one:latest
+    container_name: gorse-server
+    restart: unless-stopped
+    ports:
+      - "8088:8088"
+      - "8089:8089"
+    volumes:
+      - ./config.toml:/etc/gorse/config.toml
+      - gorse_data:/var/lib/gorse
+    depends_on:
+      - redis
+    command: >
+      gorse-in-one
+      -c /etc/gorse/config.toml
+      --cache-path /var/lib/gorse
+
+volumes:
+  gorse_data:
+  redis_data:

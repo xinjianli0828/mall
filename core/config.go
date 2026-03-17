@@ -1,11 +1,11 @@
 package core
 
 import (
+	"github.com/sirupsen/logrus"
+	"gopkg.in/yaml.v3"
 	"mall/config"
 	"mall/flags"
 	"mall/global"
-	"github.com/sirupsen/logrus"
-	"gopkg.in/yaml.v3"
 	"os"
 )
 
@@ -28,12 +28,12 @@ func ReadConfig() (cfg *config.Config) {
 func DumpConfig() {
 	byteData, err := yaml.Marshal(global.Config)
 	if err != nil {
-		logrus.Errorf("配置文件转换错误 %s", err)
+		logrus.Fatalf("配置文件转换错误 %s", err)
 		return
 	}
 	err = os.WriteFile(flags.Options.File, byteData, 0666)
 	if err != nil {
-		logrus.Errorf("配置文件写入错误 %s", err)
+		logrus.Fatalf("配置文件写入错误 %s", err)
 		return
 	}
 	logrus.Infof("配置文件写入成功")

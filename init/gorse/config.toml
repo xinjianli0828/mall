@@ -1,0 +1,22 @@
+[database]
+data_store = "mysql://root:root@tcp(host.docker.internal:3307)/mall_db?parseTime=true"
+cache_store = "redis://host.docker.internal:6381/2"
+
+[server]
+http_addr = "0.0.0.0:8088"
+http_cors = ["*"]
+api_key = ""
+
+[recommend]
+cache_size = 100
+fit_period = 600
+search_period = 60
+search_epoch = 100
+search_trials = 10
+
+[recommend.data_source]
+positive_feedback_types = ["buy", "like", "cart"]
+read_feedback_types = ["view"]
+
+[opentelemetry]
+enable = false

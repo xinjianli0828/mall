@@ -2,6 +2,7 @@ package redis_delay
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"github.com/redis/go-redis/v9"
 	"github.com/sirupsen/logrus"
@@ -9,6 +10,9 @@ import (
 	"mall/global"
 	"mall/models"
 	"mall/models/ctype"
+	"mall/service/redis_ser"
+	"strings"
+	"sync"
 	"time"
 )
 
@@ -36,6 +40,8 @@ func PollOderDelay() {
 	}
 }
 
+var lock sync.Mutex
+
 func OrderDelay(no string) {
 	logrus.Warnf("%s 订单超时", no)
 	var model models.OrderModel
@@ -52,10 +58,49 @@ func OrderDelay(no string) {
 	// 先改订单状态
 	// 如果有购物车，把之前在购物车的状态改回去
 	// 如果有优惠券，把我的优惠券归还
+
+	lock.Lock()
+	defer lock.Unlock()
 	err = global.DB.Transaction(func(tx *gorm.DB) error {
 		err = tx.Model(&model).Update("status", 7).Error
 		if err != nil {
 			return err
+		}
+		if model.PzKey != "" {
+			// 如果是秒杀的订单，订单过期，需要将购买数-1
+			pzUidKey := fmt.Sprintf("sec:pz_uid:%s", model.PzKey)
+			val := global.Redis.Get(context.Background(), pzUidKey).Val()
+			if val == "" {
+				logrus.Warnf("秒杀商品已过期")
+				return nil
+			}
+			var pzInfo redis_ser.PZInfo
+			err = json.Unmarshal([]byte(val), &pzInfo)
+			if err != nil {
+				logrus.Warnf("解析失败 %s %s", err, val)
+				return nil
+			}
+			_list := strings.Split(pzInfo.PZKey, ":")
+			date := _list[2]
+			field := _list[3]
+			hashKey := fmt.Sprintf("sec:goods:%s", date)
+			val = global.Redis.HGet(context.Background(), hashKey, field).Val()
+			if val == "" {
+				logrus.Warnf("秒杀商品已过期")
+				return nil
+			}
+			var info models.SecKillInfo
+			err = json.Unmarshal([]byte(val), &info)
+			if err != nil {
+				logrus.Warnf("解析失败 %s %s", err, val)
+				return nil
+			}
+			info.BuyNum--
+			byteData, _ := json.Marshal(info)
+			global.Redis.HSet(context.Background(), hashKey, field, string(byteData))
+			// 把上面的那个key给失效掉
+			global.Redis.Del(context.Background(), pzUidKey, pzInfo.PZKey)
+			return nil
 		}
 
 		var carList []models.CarModel
@@ -65,6 +110,7 @@ func OrderDelay(no string) {
 			if err != nil {
 				return err
 			}
+
 		}
 		var userCoupon []models.UserCouponModel
 		var userCouponIDList []uint

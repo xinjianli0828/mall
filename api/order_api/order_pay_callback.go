@@ -1,12 +1,18 @@
 package order_api
 
 import (
+	"context"
+	"encoding/json"
+	"fmt"
 	"github.com/gin-gonic/gin"
+	"github.com/sirupsen/logrus"
 	"gorm.io/gorm"
 	"mall/global"
 	"mall/middleware"
 	"mall/models"
+	"mall/service/redis_ser"
 	"mall/utils/res"
+	"time"
 )
 
 type OrderPayCallbackRequest struct {
@@ -29,6 +35,25 @@ func (OrderApi) OrderPayCallbackView(c *gin.Context) {
 
 	err = global.DB.Transaction(func(tx *gorm.DB) error {
 		err = tx.Model(&order).Update("status", 2).Error
+		if order.PzKey != "" {
+			// 秒杀订单支付完成，需要将凭证再次延期
+			pzUidKey := fmt.Sprintf("sec:pz_uid:%s", order.PzKey)
+			val := global.Redis.Get(context.Background(), pzUidKey).Val()
+			if val == "" {
+				logrus.Warnf("秒杀商品已过期")
+				return nil
+			}
+			var pzInfo redis_ser.PZInfo
+			err = json.Unmarshal([]byte(val), &pzInfo)
+			if err != nil {
+				logrus.Warnf("解析失败 %s %s", err, val)
+				return nil
+			}
+
+			global.Redis.Expire(context.Background(), pzUidKey, 1*time.Hour)
+			global.Redis.Expire(context.Background(), pzInfo.PZKey, 1*time.Hour)
+			return nil
+		}
 		if err != nil {
 			return err
 		}

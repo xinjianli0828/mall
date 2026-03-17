@@ -24,8 +24,7 @@ type OrderModel struct {
 	PayTime        *time.Time         `json:"payTime"`                     // 支付时间
 	PayUrl         string             `json:"payUrl"`                      // 支付链接
 	CarIDList      []uint             `gorm:"type:longtext;serializer;json"json:"CarIDList"`
-	//WaybillNumber  string             `gorm:"size:32" json:"waybillNumber"` // 物流单号
-
+	PzKey          string             `json:"pzKey"` // 秒杀凭证
 }
 
 func (o *OrderModel) BeforeDelete(tx *gorm.DB) error {
