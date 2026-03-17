@@ -7,6 +7,7 @@ import (
 )
 
 func Run() {
+
 	gin.SetMode(global.Config.System.Mode)
 	r := gin.Default()
 	r.Static("/uploads", "uploads")

@@ -17,11 +17,12 @@ func main() {
 	global.Redis = core.InitRedis()
 
 	flags.Run()
-	//开启延时队列
-	redis_delay.PollOderDelay()
 
 	// 定时任务
 	cron_ser.CronInit()
+	//开启延时队列
+	go redis_delay.PollOderDelay()
 
 	routers.Run()
+
 }

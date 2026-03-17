@@ -43,9 +43,10 @@ func PollOderDelay() {
 var lock sync.Mutex
 
 func OrderDelay(no string) {
+	fmt.Println(2)
 	logrus.Warnf("%s 订单超时", no)
 	var model models.OrderModel
-	err := global.DB.Preload("UserCouponList").Take(&model, "no = ?", no).Error
+	err := global.DB.Preload("UserCouponList").Preload("OrderGoodsList").Take(&model, "no = ?", no).Error
 	if err != nil {
 		logrus.Warnf("%s 订单不存在", no)
 		return
@@ -103,6 +104,14 @@ func OrderDelay(no string) {
 			return nil
 		}
 
+		for _, OrderGoodsModel := range model.OrderGoodsList {
+			goodsModel := OrderGoodsModel.GoodsModel
+			if goodsModel.Inventory == nil {
+				continue
+			}
+			tx.Model(&goodsModel).Update("inventory", gorm.Expr("inventory + ?", OrderGoodsModel.Num))
+		}
+
 		var carList []models.CarModel
 		tx.Find(&carList, "id in ?", model.CarIDList)
 		if len(carList) > 0 {
@@ -110,7 +119,6 @@ func OrderDelay(no string) {
 			if err != nil {
 				return err
 			}
-
 		}
 		var userCoupon []models.UserCouponModel
 		var userCouponIDList []uint

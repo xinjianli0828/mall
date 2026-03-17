@@ -80,6 +80,12 @@ func (OrderApi) OrderPayCallbackView(c *gin.Context) {
 					return err
 				}
 			}
+
+			// 普通商品购买完成，销量+1
+			for _, orderGoodsModel := range order.OrderGoodsList {
+				goodsModel := orderGoodsModel.GoodsModel
+				tx.Model(&goodsModel).Update("sales_num", gorm.Expr("sales_num + ?", orderGoodsModel.Num))
+			}
 		}
 		return nil
 	})

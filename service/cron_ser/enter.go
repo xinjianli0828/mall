@@ -6,6 +6,7 @@ import (
 )
 
 func CronInit() {
+
 	timezone, _ := time.LoadLocation("Asia/Shanghai")
 	crontab := cron.New(cron.WithSeconds(), cron.WithLocation(timezone))
 

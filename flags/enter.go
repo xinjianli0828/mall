@@ -1,9 +1,9 @@
 package flags
 
 import (
-	"mall/global"
 	"flag"
 	"fmt"
+	"mall/global"
 	"os"
 )
 
@@ -27,6 +27,7 @@ func Parse() {
 }
 
 func Run() {
+
 	if Options.DB {
 		MigrateDB()
 		os.Exit(0)

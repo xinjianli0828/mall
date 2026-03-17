@@ -14,6 +14,7 @@ import (
 	"mall/utils/random"
 	"mall/utils/res"
 	"sort"
+	"sync"
 )
 
 type OrderPayRequest struct {
@@ -28,6 +29,8 @@ type OrderPayResponse struct {
 	PayUrl string `json:"payUrl"`
 	Price  int    `json:"price"`
 }
+
+var lock = sync.Mutex{}
 
 func (OrderApi) OrderPayView(c *gin.Context) {
 	// 1.校验
@@ -50,6 +53,8 @@ func (OrderApi) OrderPayView(c *gin.Context) {
 		}
 	}
 
+	lock.Lock()
+	defer lock.Unlock()
 	// 优惠券校验
 	var myCouponList []models.UserCouponModel
 	var goodsCouponMap = map[uint]models.UserCouponModel{}
@@ -226,7 +231,13 @@ func (OrderApi) OrderPayView(c *gin.Context) {
 				return err
 			}
 		}
-
+		// 预扣库存
+		for _, goodsModel := range goodsList {
+			if goodsModel.Inventory == nil {
+				continue
+			}
+			tx.Model(&goodsModel).Update("inventory", gorm.Expr("inventory - ?", orderGoodsMap[goodsModel.ID].Num))
+		}
 		return nil
 	})
 	if err != nil {
