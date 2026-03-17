@@ -21,6 +21,7 @@ func MigrateDB() {
 		&models.CommentModel{},    //评论
 		&models.SecKillModel{},    //秒杀
 		&models.CarModel{},        //购物车
+		&models.UserLoginModel{},  //用户登录
 	)
 	if err != nil {
 		logrus.Errorf("表结构迁移失败 %s", err)

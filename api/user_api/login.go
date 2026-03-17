@@ -1,6 +1,9 @@
 package user_api
 
 import (
+	"github.com/gin-gonic/gin"
+	"github.com/sirupsen/logrus"
+	"mall/core"
 	"mall/global"
 	"mall/middleware"
 	"mall/models"
@@ -8,8 +11,6 @@ import (
 	"mall/utils/jwts"
 	"mall/utils/pwd"
 	"mall/utils/res"
-	"github.com/gin-gonic/gin"
-	"github.com/sirupsen/logrus"
 )
 
 type LoginRequest struct {
@@ -54,6 +55,12 @@ func (UserApi) LoginView(c *gin.Context) {
 		res.FailWithMsg("登录失败", c)
 		return
 	}
+	global.DB.Create(&models.UserLoginModel{
+		UserID: user.ID,
+		Ip:     c.ClientIP(),
+		Addr:   core.GetAddr(c.ClientIP()),
+		Ua:     c.GetHeader("User-Agent"),
+	})
 
 	res.OkWithData(token, c)
 	return

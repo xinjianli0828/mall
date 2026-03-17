@@ -12,6 +12,7 @@ import (
 func main() {
 	core.InitLogger()
 	flags.Parse()
+	core.InitIP()
 	global.Config = core.ReadConfig()
 	global.DB = core.InitGorm()
 	global.Redis = core.InitRedis()

@@ -14,8 +14,9 @@ type UserModel struct {
 	Password string     `gorm:"size:64" json:"-"`
 	Avatar   string     `gorm:"size:128" json:"avatar"`
 	Email    string     `gorm:"size:64" json:"email"`
-	RoleID   ctype.Role `json:"roleID"` // 1 管理员 2 普通用户
-
+	RoleID   ctype.Role `json:"roleID"`              // 1 管理员 2 普通用户
+	Ip       string     `gorm:"size:32" json:"ip"`   //登录ip
+	Addr     string     `gorm:"size:64" json:"addr"` //登录地址
 }
 
 func (u UserModel) BeforeDelete(tx *gorm.DB) error {

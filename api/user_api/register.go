@@ -2,6 +2,7 @@ package user_api
 
 import (
 	"github.com/gin-gonic/gin"
+	"mall/core"
 	"mall/global"
 	"mall/middleware"
 	"mall/models"
@@ -53,6 +54,9 @@ func (UserApi) RegisterView(c *gin.Context) {
 		Nickname: "注册用户" + random.RandStr(5),
 		Password: hashPwd,
 		RoleID:   ctype.UserRole, // 默认为普通用户
+		Ip:       c.ClientIP(),
+		Addr:     core.GetAddr(c.ClientIP()), // 获取地址
+
 	}
 	err = global.DB.Create(&user).Error
 	if err != nil {
